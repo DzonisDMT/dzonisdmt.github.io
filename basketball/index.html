@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Krepšinio iššūkis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#142b4b,#071321);color:#fff;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:min(100%,760px);padding:14px}.top{text-align:center}.top h1{margin:4px 0;font-size:clamp(25px,6vw,38px)}.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.pill{background:#203e60;border:1px solid #426384;border-radius:14px;padding:8px 13px;font-weight:800}.stage{position:relative;border:3px solid #7396b7;border-radius:18px;overflow:hidden;background:#b9e2f5;box-shadow:0 12px 35px #0008;touch-action:manipulation}.stage canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hint{text-align:center;color:#c9d8e8;margin:10px 0 14px;font-size:14px}.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{border:0;border-radius:13px;padding:12px 17px;font-size:16px;font-weight:800;color:#10243a;background:#ffca48;box-shadow:0 4px 0 #b77c18;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b77c18}.btn.secondary{background:#8ee0c0;box-shadow:0 4px 0 #3b9676}.btn:disabled{opacity:.45;cursor:not-allowed}.shop{margin-top:18px;background:#132b46;border:1px solid #34516e;border-radius:16px;padding:14px}.shop h2{margin:0 0 10px}.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item{background:#203d5c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}.item strong{font-size:15px}.item small{color:#c3d5e7}.item button{margin-top:auto;border:0;border-radius:9px;padding:8px;background:#8ee0c0;font-weight:800}.message{text-align:center;min-height:24px;color:#ffdf75;font-weight:800;margin:9px 0}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><h1>🏀 Krepšinio iššūkis</h1><div>Taikyk į krepšį ir tapk čempionu!</div></header>
+<div class="stats"><div class="pill">⭐ Taškai: <span id="score">0</span></div><div class="pill">🪙 Pinigai: <span id="coins">0</span></div><div class="pill">🔥 Lygis: <span id="level">1</span></div></div>
+<div class="stage"><canvas id="game" width="720" height="520" aria-label="Krepšinio žaidimo aikštelė"></canvas></div>
+<div class="hint">Paliesk aikštelę arba spausk „MESTI“. Kamuolys skrenda į tavo pasirinktos vietos pusę!</div>
+<div class="controls"><button class="btn" id="shoot">🏀 MESTI!</button><button class="btn secondary" id="again">↻ Žaisti iš naujo</button></div>
+<div class="message" id="message">Pataikyk į lanką ir uždirbk monetų!</div>
+<section class="shop"><h2>🛒 Parduotuvė</h2><div class="items" id="shop"></div></section>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let score=0,coins=0,hits=0,level=1,shots=0,ball={x:360,y:450,vx:0,vy:0,r:17,active:false},targetX=530,targetY=185,hoopDir=1,aimX=530,aimY=185,flash=0;
+let ownedBall=0,ownedPlayer=0;
+const balls=[{name:'Klasikinis kamuolys',emoji:'🏀',price:0,color:'#e97824'},{name:'Auksinis kamuolys',emoji:'🌟🏀',price:35,color:'#ffc83d'},{name:'Neoninis kamuolys',emoji:'💜',price:70,color:'#b66bff'},{name:'Kosminis kamuolys',emoji:'🌌',price:120,color:'#4dd9e8'}];
+const players=[{name:'Pradedantysis',emoji:'🧑‍🦱',price:0},{name:'Krepšinio žvaigždė',emoji:'🏀🧑',price:60},{name:'Super žaidėjas',emoji:'🦸',price:110},{name:'Robotas',emoji:'🤖',price:170}];
+let ownedB=[0],ownedP=[0];
+function ui(){ $('score').textContent=score;$('coins').textContent=coins;$('level').textContent=level;renderShop();}
+function renderShop(){
+ const shop=$('shop');shop.innerHTML='';
+ [...balls.map((x,i)=>({...x,type:'ball',i,owned:ownedB.includes(i)})),...players.map((x,i)=>({...x,type:'player',i,owned:ownedP.includes(i)}))].forEach(x=>{
+ const d=document.createElement('div');d.className='item';
+ d.innerHTML='<strong>'+(x.type==='ball'?'🏀 ':'🧍 ')+x.name+'</strong><small>'+(x.owned?'Jau turi':'Kaina: '+x.price+' 🪙')+'</small><button>'+(x.owned?( (x.type==='ball'?ownedBall:ownedPlayer)===x.i?'Naudojamas':'Pasirinkti'):'Pirkti')+'</button>';
+ d.querySelector('button').onclick=()=>{if(x.owned){if(x.type==='ball')ownedBall=x.i;else ownedPlayer=x.i;message('Pasirinkai: '+x.name);renderShop();}else if(coins>=x.price){coins-=x.price;if(x.type==='ball'){ownedB.push(x.i);ownedBall=x.i;}else{ownedP.push(x.i);ownedPlayer=x.i;}message('Nusipirkai: '+x.name+'!');ui();}else message('Dar trūksta monetų!');};
+ shop.appendChild(d);
+ });
+}
+function message(t){$('message').textContent=t;}
+function draw(){
+ const w=720,h=520;
+ let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#a9dff5');g.addColorStop(.68,'#e5f5ff');g.addColorStop(.69,'#d99b58');g.addColorStop(1,'#ad6636');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // court
+ ctx.strokeStyle='#fff9';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,390);ctx.lineTo(w,390);ctx.stroke();ctx.beginPath();ctx.arc(360,390,95,Math.PI,0);ctx.stroke();
+ // stands
+ ctx.fillStyle='#54718b';ctx.fillRect(0,300,720,70);for(let i=0;i<18;i++){ctx.fillStyle=i%2?'#f5c45b':'#e86e63';ctx.beginPath();ctx.arc(20+i*40,320,9,0,Math.PI*2);ctx.fill();}
+ // backboard and rim
+ ctx.fillStyle='#fff';ctx.fillRect(targetX+29,targetY-75,8,90);ctx.strokeStyle='#d74b32';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(targetX,targetY,35,8,0,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(targetX-29,targetY+3);ctx.lineTo(targetX-20,targetY+50);ctx.lineTo(targetX+20,targetY+50);ctx.lineTo(targetX+29,targetY+3);ctx.stroke();
+ // pole
+ ctx.fillStyle='#526477';ctx.fillRect(targetX+33,targetY-70,8,280);ctx.fillRect(targetX+10,targetY+205,58,12);
+ // player
+ ctx.font='58px system-ui';ctx.textAlign='center';ctx.fillText(players[ownedPlayer].emoji,145,395);
+ ctx.fillStyle='#17324d';ctx.font='bold 17px system-ui';ctx.fillText('TU',145,415);
+ // aim line
+ if(!ball.active){ctx.setLineDash([8,8]);ctx.strokeStyle='#ffffffaa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(360,450);ctx.lineTo(aimX,aimY);ctx.stroke();ctx.setLineDash([]);}
+ // ball
+ ctx.font='42px system-ui';ctx.fillText(balls[ownedBall].emoji==='🏀'?'':balls[ownedBall].emoji,ball.x,ball.y+12);
+ ctx.fillStyle=balls[ownedBall].color;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#442719';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#442719';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ball.x-ball.r,ball.y);ctx.lineTo(ball.x+ball.r,ball.y);ctx.moveTo(ball.x,ball.y-ball.r);ctx.lineTo(ball.x,ball.y+ball.r);ctx.stroke();
+ if(flash>0){ctx.fillStyle='#fff';ctx.font='bold 40px system-ui';ctx.fillText('PATAIKEI! +10 🪙',360,95);flash--;}
+ if(ball.active){ball.x+=ball.vx;ball.y+=ball.vy;ball.vy+=.23;
+   if(ball.y<targetY+15&&ball.y>targetY-20&&Math.abs(ball.x-targetX)<38&&ball.vy>0){if(!ball.scored){ball.scored=true;score+=10;coins+=10;hits++;level=1+Math.floor(hits/3);flash=35;message('ŠAUNU! +10 taškų ir +10 monetų!');ui();} }
+   if(ball.y>540||ball.x<-50||ball.x>770){ball.active=false;ball={x:360,y:450,vx:0,vy:0,r:17,active:false};if(!ball.scored)message('Nepataikei! Bandyk dar kartą.');}
+ }
+ // move hoop after every shot, speed rises
+ targetX+=hoopDir*(1.1+level*.55);if(targetX>625){targetX=625;hoopDir=-1;}if(targetX<430){targetX=430;hoopDir=1;}
+ requestAnimationFrame(draw);
+}
+function shoot(){if(ball.active)return;shots++;let dx=aimX-360,dy=aimY-450;let len=Math.hypot(dx,dy)||1;let speed=17;ball={x:360,y:450,vx:dx/len*speed,vy:dy/len*speed,r:17,active:true,scored:false};message('Mesk!');}
+function setAim(e){const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*520/r.height;aimX=Math.max(400,Math.min(650,x));aimY=Math.max(80,Math.min(340,y));}
+canvas.addEventListener('pointerdown',e=>{setAim(e);shoot();});$('shoot').onclick=shoot;
+$('again').onclick=()=>{score=0;hits=0;level=1;shots=0;ball={x:360,y:450,vx:0,vy:0,r:17,active:false};targetX=530;ui();message('Pradėk iš naujo! Tavo monetos išsaugotos.');};
+ui();draw();
+})();
+</script></body></html>
