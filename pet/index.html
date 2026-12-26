@@ -56,4 +56,16 @@ function render(){['hunger','thirst','happy'].forEach(k=>{document.getElementByI
 function act(a){if(a==='feed')s.hunger=Math.min(100,s.hunger+25);if(a==='water')s.thirst=Math.min(100,s.thirst+28);if(a==='pet')s.happy=Math.min(100,s.happy+18);if(a==='bath'){s.happy=Math.min(100,s.happy+12);s.hunger=Math.max(0,s.hunger-4)}if(a==='play'){s.happy=Math.min(100,s.happy+25);s.hunger=Math.max(0,s.hunger-8);s.thirst=Math.max(0,s.thirst-10)}if(a==='treat')s.happy=Math.min(100,s.happy+15);s.stars+=2;document.getElementById('bubble').textContent=messages[a];render()}
 function dress(x){accessory=x==='✨'?'':x;document.getElementById('bubble').textContent=accessory?'Murkis pasipuošė! 😻':'Murkis jaučiasi puikiai!';s.stars++;render()}
 setInterval(()=>{s.hunger=Math.max(0,s.hunger-.35);s.thirst=Math.max(0,s.thirst-.45);s.happy=Math.max(0,s.happy-.2);render()},12000);render();
+</script><script>
+(function(){
+const extraActions=[["🍳 Gaminti maistą",function(){s.hunger=Math.min(100,s.hunger+35);s.happy=Math.min(100,s.happy+8);say("Pagaminai gardų maistą Murkiui ir Pū kui! 🍲")}],["🌙 Miegoti",function(){s.happy=Math.min(100,s.happy+20);say("Murkis ir Pūkas saldžiai miega. 😴")}],["🌼 Pasivaikščioti",function(){s.happy=Math.min(100,s.happy+22);s.hunger=Math.max(0,s.hunger-5);say("Abu draugai tyrinėja pievą! 🌼")}],["🪮 Šukuoti",function(){s.happy=Math.min(100,s.happy+12);say("Murkio kailiukas švelnus ir purus!")}]];
+function say(t){document.getElementById("bubble").textContent=t;s.stars+=2;render()}
+const panel=document.createElement("div");panel.className="actions";panel.style.marginTop="2px";
+extraActions.forEach(([label,fn])=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>{fn();};panel.appendChild(b)});
+document.querySelector(".actions").after(panel);
+const decor=document.createElement("div");decor.className="dress";
+const home=document.createElement("button");home.textContent="🏡 Papuošti namus";home.onclick=()=>{const h=document.getElementById("house");if(!h){const el=document.createElement("div");el.id="house";el.textContent="🏡🌸";el.style.cssText="position:absolute;left:4%;bottom:22%;font-size:clamp(54px,13vw,100px)";document.querySelector(".scene").appendChild(el)}else{h.textContent=h.textContent==="🏡🌸"?"🏠✨":"🏡🌸"}say("Pakeitei augintinių namų papuošimus! 🏡")};
+const garden=document.createElement("button");garden.textContent="🌷 Papuošti pievą";garden.onclick=()=>{document.querySelector(".scene").style.background="linear-gradient(#a8dff0 0 58%,#a1ce79 58% 100%)";say("Pievutėje pražydo gėlės! 🌷")};
+decor.append(home,garden);panel.after(decor);
+})();
 </script></body></html>
