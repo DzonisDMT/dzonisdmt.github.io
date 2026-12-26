@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>F1 Grand Prix — Retro Arcade</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10131c;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;min-height:100vh;padding:14px}
+main{width:min(100%,520px);text-align:center}.brand{font-weight:1000;letter-spacing:2px;color:#ff4545;font-size:clamp(22px,6vw,34px);text-shadow:3px 3px #711b28;margin:5px 0}.sub{color:#aab3c5;font-size:12px;margin:0 0 12px}
+.panel{background:#1b2231;border:2px solid #39465f;border-radius:14px;padding:12px;margin:10px 0}
+input{width:100%;padding:13px;border-radius:9px;border:2px solid #596783;background:#0d1220;color:white;font-size:17px;text-align:center}
+button{border:0;border-radius:10px;background:#ed303b;color:#fff;font-weight:900;padding:12px 16px;font-size:15px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px #8e1c28}button:active{transform:translateY(3px);box-shadow:0 1px #8e1c28}.secondary{background:#46536d;box-shadow:0 4px #283347}.hidden{display:none!important}
+.hud{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;margin:8px 2px}.hud span{background:#202a3c;border-radius:8px;padding:8px;flex:1}
+#game{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#26753e;border:4px solid #68748a;border-radius:12px;touch-action:none}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}.controls button{padding:16px 8px;font-size:20px}.controls .gas{background:#218b53;box-shadow:0 4px #12552f}.controls .brake{background:#46536d;box-shadow:0 4px #283347}
+#message{font-size:13px;color:#d4dbea;min-height:20px;margin:8px}
+ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3f4;font-size:14px}small{color:#aab3c5}
+</style></head>
+<body><main>
+<div class="brand">🏁 F1 GRAND PRIX</div><div class="sub">RETRO ARCADE • 90s RACING</div>
+<section id="start" class="panel"><h2>READY TO RACE?</h2><p>Įrašyk savo vardą – jis bus ant tavo bolido.</p><input id="name" maxlength="12" placeholder="Tavo vardas" autocomplete="nickname"><p><button id="startBtn">▶ START RACE</button></p><small>3 ratai • aplenk varžovus • saugokis susidūrimų</small></section>
+<section id="playing" class="hidden">
+<div class="hud"><span>🏎️ <b id="speed">0</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span>⭐ <b id="score">0</b></span></div>
+<canvas id="game" width="480" height="640"></canvas>
+<div class="controls"><button id="left">◀</button><button id="gas" class="gas">▲ GAS</button><button id="right">▶</button></div>
+<div class="controls"><button id="brake" class="brake">▼ BRAKE</button><button id="pause" class="secondary">Ⅱ PAUSE</button><button id="quit" class="secondary">✕ EXIT</button></div>
+</section>
+<section id="finish" class="panel hidden"><h2 id="finishTitle">🏆 FINISH!</h2><p id="finishText"></p><button id="again">RACE AGAIN</button></section>
+<section class="panel"><h3>🏆 TOP 10 RECORDS</h3><ol id="scores"></ol><small>Rezultatai saugomi šiame įrenginyje.</small></section>
+<div id="message">Naudok ← → arba A/D. Laikyk ▲, kad greitėtum.</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d');
+let name='Racer',running=false,paused=false,raf=0,last=0,playerX=240,speed=0,distance=0,score=0,lap=1,damage=0,traffic=[],keys={},touch={},stripe=0,finishTime=0;
+const W=480,H=640,roadL=70,roadR=410,lanes=[126,240,354];
+function records(){try{return JSON.parse(localStorage.getItem('f1retro_scores')||'[]')}catch{return[]}}
+function saveRecord(){let a=records();a.push({name,score,when:Date.now()});a.sort((x,y)=>y.score-x.score);a=a.slice(0,10);try{localStorage.setItem('f1retro_scores',JSON.stringify(a))}catch{};showScores()}
+function showScores(){let a=records();$('scores').innerHTML=a.length?a.map(x=>'<li><b>'+escapeHtml(x.name)+'</b> — '+x.score+' pts</li>').join(''):'<li>Dar nėra rekordų – būk pirmas!</li>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function start(){name=$('name').value.trim().slice(0,12)||'Racer';playerX=240;speed=0;distance=0;score=0;lap=1;damage=0;traffic=[];stripe=0;paused=false;running=true;$('start').classList.add('hidden');$('finish').classList.add('hidden');$('playing').classList.remove('hidden');$('message').textContent='Važiuok! Aplenk varžovus ir pasiek finišą!';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function end(won){running=false;cancelAnimationFrame(raf);if(won){score+=Math.max(0,5000-Math.floor(finishTime/100))*1;saveRecord()}$('playing').classList.add('hidden');$('finish').classList.remove('hidden');$('finishTitle').textContent=won?'🏆 FINIŠAS!':'💥 LENKTYNĖS BAIGTOS';$('finishText').textContent=won?name+', laimėjai! Rezultatas: '+score+' taškų.':'Bolidas apgadintas. Surinkai '+score+' taškų.'}
+function spawn(){let lane=lanes[Math.floor(Math.random()*3)];traffic.push({x:lane+(Math.random()*18-9),y:-90,color:['#f4c542','#37b8e9','#b65be8','#f4f4f4'][Math.floor(Math.random()*4)],speed:.65+Math.random()*.6,name:['RIVAL','TURBO','FLASH','VIPER'][Math.floor(Math.random()*4)]})}
+function drawCar(x,y,color,label,player=false){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-18,10,36,48);ctx.fillStyle='#111';ctx.fillRect(-23,-25,9,20);ctx.fillRect(14,-25,9,20);ctx.fillRect(-23,17,9,20);ctx.fillRect(14,17,9,20);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(8,-34);ctx.lineTo(16,-12);ctx.lineTo(13,25);ctx.lineTo(24,31);ctx.lineTo(24,38);ctx.lineTo(-24,38);ctx.lineTo(-24,31);ctx.lineTo(-13,25);ctx.lineTo(-16,-12);ctx.closePath();ctx.fill();ctx.fillStyle=player?'#fff':'#202638';ctx.fillRect(-10,-10,20,19);ctx.fillStyle='#111';ctx.fillRect(-18,-31,36,5);ctx.fillRect(-23,29,46,6);ctx.fillStyle='#fff';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.fillText(label.toUpperCase().slice(0,12),0,17);if(player){ctx.fillStyle='#ffe66d';ctx.fillRect(-3,-40,6,5)}ctx.restore()}
+function render(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#26753e';ctx.fillRect(0,0,W,H);
+for(let y=-40+(stripe%80);y<H;y+=80){ctx.fillStyle='#f4f0df';ctx.fillRect(48,y,20,42);ctx.fillRect(412,y,20,42);ctx.fillStyle='#df3344';ctx.fillRect(48,y+42,20,38);ctx.fillRect(412,y+42,20,38)}
+ctx.fillStyle='#414754';ctx.fillRect(roadL,0,roadR-roadL,H);ctx.fillStyle='#e7e4d7';ctx.fillRect(roadL,0,7,H);ctx.fillRect(roadR-7,0,7,H);
+ctx.strokeStyle='#e5dfc6';ctx.lineWidth=4;ctx.setLineDash([38,34]);ctx.lineDashOffset=-stripe;ctx.beginPath();ctx.moveTo(183,0);ctx.lineTo(183,H);ctx.moveTo(297,0);ctx.lineTo(297,H);ctx.stroke();ctx.setLineDash([]);
+traffic.forEach(t=>drawCar(t.x,t.y,t.color,t.name));drawCar(playerX,520,'#e52836',name,true);
+ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(10,10,135,28);ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.fillText('DRIVER: '+name.toUpperCase(),18,29);
+if(paused){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 36px Arial';ctx.textAlign='center';ctx.fillText('PAUSED',W/2,H/2);ctx.textAlign='left'}}
+function loop(now){if(!running)return;raf=requestAnimationFrame(loop);let dt=Math.min((now-last)/16.67,2);last=now;if(paused){render();return}
+let gas=keys.ArrowUp||keys.w||touch.gas,brake=keys.ArrowDown||keys.s||touch.brake,left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right;
+speed=Math.max(0,Math.min(220,speed+(gas?2.3:-.7)*dt-(brake?3.5:0)*dt));playerX+=(right?4.8:0)*dt-(left?4.8:0)*dt;playerX=Math.max(105,Math.min(375,playerX));
+let pace=(speed/220)*5.1*dt;distance+=pace;score+=Math.floor(pace*2);stripe=(stripe+pace*3)%80;
+if(Math.random()<.018*dt*(.5+speed/100))spawn();traffic.forEach(t=>t.y+=(2.3+t.speed*2+speed/90)*dt);traffic=traffic.filter(t=>t.y<H+80);
+for(let i=traffic.length-1;i>=0;i--){let t=traffic[i];if(Math.abs(t.y-520)<42&&Math.abs(t.x-playerX)<34){traffic.splice(i,1);damage++;speed*=.48;score=Math.max(0,score-100);$('message').textContent='💥 Susidūrimas! Atsargiau! ('+damage+'/3)';if(damage>=3){end(false);return}}}
+lap=Math.min(3,Math.floor(distance/1200)+1);if(distance>=3600){finishTime=now;end(true);return}
+$('speed').textContent=Math.round(speed);$('lap').textContent=lap+'/3';$('score').textContent=score;render()}
+function bind(id,k){let b=$(id);const down=e=>{e.preventDefault();touch[k]=true};const up=e=>{e.preventDefault();touch[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))}
+bind('left','left');bind('right','right');bind('gas','gas');bind('brake','brake');
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key==='Escape'&&running)togglePause()},{passive:false});
+addEventListener('keyup',e=>keys[e.key]=false);
+function togglePause(){paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}
+$('startBtn').onclick=start;$('again').onclick=()=>{ $('start').classList.remove('hidden');$('finish').classList.add('hidden')};$('pause').onclick=togglePause;$('quit').onclick=()=>end(false);
+showScores();render();
+})();
+</script></body></html>
