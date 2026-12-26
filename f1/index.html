@@ -8,10 +8,10 @@
 main{width:min(100%,520px);text-align:center}.brand{font-weight:1000;letter-spacing:2px;color:#ff4545;font-size:clamp(22px,6vw,34px);text-shadow:3px 3px #711b28;margin:5px 0}.sub{color:#aab3c5;font-size:12px;margin:0 0 12px}
 .panel{background:#1b2231;border:2px solid #39465f;border-radius:14px;padding:12px;margin:10px 0}
 input{width:100%;padding:13px;border-radius:9px;border:2px solid #596783;background:#0d1220;color:white;font-size:17px;text-align:center}
-button{border:0;border-radius:10px;background:#ed303b;color:#fff;font-weight:900;padding:12px 16px;font-size:15px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px #8e1c28}button:active{transform:translateY(3px);box-shadow:0 1px #8e1c28}.secondary{background:#46536d;box-shadow:0 4px #283347}.hidden{display:none!important}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:0;border-radius:10px;background:#ed303b;color:#fff;font-weight:900;padding:12px 16px;font-size:15px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px #8e1c28}button:active{transform:translateY(3px);box-shadow:0 1px #8e1c28}.secondary{background:#46536d;box-shadow:0 4px #283347}.hidden{display:none!important}
 .hud{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px;margin:8px 2px}.hud span{background:#202a3c;border-radius:8px;padding:8px;flex:1}
-#game{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#26753e;border:4px solid #68748a;border-radius:12px;touch-action:none}
-.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}.controls button{padding:16px 8px;font-size:20px}.controls .auto{display:flex;align-items:center;justify-content:center;border-radius:10px;background:#218b53;color:#fff;font-weight:900;font-size:14px;padding:12px 6px;box-shadow:0 4px #12552f}.controls .brake{background:#46536d;box-shadow:0 4px #283347}
+#playing{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#game{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#26753e;border:4px solid #68748a;border-radius:12px;touch-action:none}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}.controls.utility{grid-template-columns:1fr 1fr}.controls button{padding:16px 8px;font-size:20px}.controls .brake{background:#46536d;box-shadow:0 4px #283347}
 #message{font-size:13px;color:#d4dbea;min-height:20px;margin:8px}
 ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3f4;font-size:14px}small{color:#aab3c5}
 </style></head>
@@ -21,12 +21,12 @@ ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3
 <section id="playing" class="hidden">
 <div class="hud"><span>🏎️ <b id="speed">0</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span>⭐ <b id="score">0</b></span></div>
 <canvas id="game" width="480" height="640"></canvas>
-<div class="controls"><button id="left">◀</button><div class="auto">🚀 AUTO DRIVE</div><button id="right">▶</button></div>
-<div class="controls"><button id="brake" class="brake">▼ BRAKE</button><button id="pause" class="secondary">Ⅱ PAUSE</button><button id="quit" class="secondary">✕ EXIT</button></div>
+<div class="controls"><button id="left" aria-label="Steer left">◀ LEFT</button><button id="brake" class="brake">▼ BRAKE</button><button id="right" aria-label="Steer right">RIGHT ▶</button></div>
+<div class="controls utility"><button id="pause" class="secondary">Ⅱ PAUSE</button><button id="quit" class="secondary">✕ EXIT</button></div>
 </section>
 <section id="finish" class="panel hidden"><h2 id="finishTitle">🏆 FINISH!</h2><p id="finishText"></p><button id="again">RACE AGAIN</button></section>
 <section class="panel"><h3>🏆 TOP 10 RECORDS</h3><ol id="scores"></ol><small>Rezultatai saugomi šiame įrenginyje.</small></section>
-<div id="message">Automatinis greitėjimas! Valdyk ← → arba A/D, stabdyk su BRAKE.</div>
+<div id="message">Pradėjus lenktynes bolidas važiuoja pats. Valdyk LEFT / RIGHT, BRAKE – sulėtinti.</div>
 </main>
 <script>
 (()=>{
@@ -60,6 +60,8 @@ function bind(id,k){let b=$(id);const down=e=>{e.preventDefault();touch[k]=true}
 bind('left','left');bind('right','right');bind('brake','brake');
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key==='Escape'&&running)togglePause()},{passive:false});
 addEventListener('keyup',e=>keys[e.key]=false);
+['contextmenu','selectstart','copy','cut','paste','dragstart'].forEach(type=>$('playing').addEventListener(type,e=>e.preventDefault()));
+$('playing').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['c','v','x','a'].includes(e.key.toLowerCase()))e.preventDefault()});
 function togglePause(){paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}
 $('startBtn').onclick=start;$('again').onclick=()=>{ $('start').classList.remove('hidden');$('finish').classList.add('hidden')};$('pause').onclick=togglePause;$('quit').onclick=()=>end(false);
 showScores();render();
