@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#b9e3d1"><title>Mano katinas ir šuniukas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(#c9eddf,#f7edcf);color:#293b35;min-height:100vh}.app{max-width:760px;margin:auto;padding:12px;min-height:100dvh;display:flex;flex-direction:column;gap:10px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-weight:900;font-size:clamp(20px,5vw,28px)}.pill{background:#ffffffb8;border-radius:20px;padding:8px 12px;font-weight:800}.scene{position:relative;overflow:hidden;border:4px solid #fff;border-radius:26px;min-height:390px;flex:1;background:linear-gradient(#9bd4ec 0 58%,#83bd79 58% 100%);box-shadow:0 8px 22px #547b6740}.sun{position:absolute;right:9%;top:8%;width:58px;height:58px;border-radius:50%;background:#ffe58b;box-shadow:0 0 35px #fff3a7}.cloud{position:absolute;top:17%;left:10%;font-size:44px;opacity:.85}.hill{position:absolute;bottom:25%;width:130%;height:90px;left:-15%;background:#72af70;border-radius:50%}.ground{position:absolute;bottom:0;height:26%;width:100%;background:linear-gradient(#72b76e,#4d965d)}.pet{position:absolute;bottom:12%;filter:drop-shadow(0 10px 6px #274b3a55)}.cat{left:23%;width:42%;max-width:260px}.dog{right:12%;width:27%;max-width:165px;bottom:12%}.pet svg{width:100%;height:auto;overflow:visible}.name{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);background:#fffD;border-radius:18px;padding:5px 13px;font-weight:900;white-space:nowrap}.bubble{position:absolute;top:8%;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:9px 14px;font-weight:800;box-shadow:0 3px 12px #365b4930;max-width:85%;text-align:center}.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#ffffffc9;border-radius:14px;padding:8px}.stat small{display:block;font-weight:800;color:#61756c}.bar{height:9px;background:#dce7dc;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#63b77b;width:70%;border-radius:9px;transition:width .25s}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button,.dress button{border:0;border-radius:16px;padding:13px 5px;background:#fff;color:#29483b;font-weight:900;font-size:15px;box-shadow:0 4px 0 #b8cdbd;touch-action:manipulation}.actions button:active,.dress button:active{transform:translateY(3px);box-shadow:0 1px 0 #b8cdbd}.dress{display:flex;gap:7px;flex-wrap:wrap}.dress button{flex:1;min-width:80px;background:#f9fff8}.foot{text-align:center;font-size:12px;color:#577066;padding-bottom:4px}@media(max-height:700px){.scene{min-height:300px}.app{gap:7px;padding:8px}.actions button{padding:10px 3px}.hud .stat{padding:6px}}@media(min-width:600px){.scene{min-height:440px}.actions button{font-size:17px}}
+</style></head><body><main class="app">
+<div class="top"><div class="brand">🐾 Mano augintiniai</div><div class="pill" id="coins">⭐ 0 žvaigždžių</div></div>
+<section class="hud">
+<div class="stat"><small>🍗 Alkis</small><b id="hungerText">70%</b><div class="bar"><div class="fill" id="hunger"></div></div></div>
+<div class="stat"><small>💧 Troškulys</small><b id="thirstText">70%</b><div class="bar"><div class="fill" id="thirst"></div></div></div>
+<div class="stat"><small>💖 Laimė</small><b id="happyText">70%</b><div class="bar"><div class="fill" id="happy"></div></div></div>
+</section>
+<section class="scene" aria-label="Katinas ir jo mažas šuniukas">
+<div class="sun"></div><div class="cloud">☁️</div><div class="hill"></div><div class="ground"></div>
+<div class="bubble" id="bubble">Labas! Aš Murkis, o čia mano draugas!</div>
+<div class="pet cat"><svg viewBox="0 0 240 330" role="img" aria-label="Stovintis pūkuotas rusvai baltas katinas">
+<defs><linearGradient id="fur" x2="1" y2="1"><stop stop-color="#d69a58"/><stop offset="1" stop-color="#995a32"/></linearGradient><linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff0d6"/><stop offset="1" stop-color="#d9b995"/></linearGradient></defs>
+<path d="M75 250 Q25 240 38 190 Q48 160 65 178 Q78 194 59 213 Q46 228 77 226" fill="none" stroke="#995a32" stroke-width="17" stroke-linecap="round"/>
+<path d="M72 225 Q62 252 70 302 Q76 319 91 312 L100 244 M142 240 Q147 272 143 306 Q151 320 166 311 L171 238" fill="url(#fur)" stroke="#874e2e" stroke-width="3"/>
+<path d="M76 165 Q49 195 65 247 Q82 275 120 274 Q160 275 177 245 Q188 202 160 165Z" fill="url(#fur)" stroke="#874e2e" stroke-width="3"/>
+<path d="M89 184 Q112 170 143 184 Q163 205 151 249 Q126 267 98 250 Q78 222 89 184" fill="url(#cream)"/>
+<path d="M77 117 L66 42 Q65 29 81 42 L111 68 Q128 62 145 68 L174 40 Q187 30 186 48 L178 120 Q183 164 151 183 Q118 201 87 178 Q61 157 77 117Z" fill="url(#fur)" stroke="#874e2e" stroke-width="3"/>
+<path d="M76 58 L96 78 L80 111Z M173 57 L151 80 L173 110Z" fill="#eaa2a0"/>
+<path d="M91 120 Q102 109 112 121 M143 121 Q154 109 164 120" fill="none" stroke="#503c2f" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="104" cy="128" rx="8" ry="11" fill="#86b66e"/><ellipse cx="151" cy="128" rx="8" ry="11" fill="#86b66e"/><ellipse cx="104" cy="128" rx="3" ry="7" fill="#24342d"/><ellipse cx="151" cy="128" rx="3" ry="7" fill="#24342d"/>
+<path d="M121 145 Q128 138 135 145 Q130 154 126 154Z" fill="#9e5e5c"/><path d="M128 153 Q119 165 109 157 M128 153 Q139 165 149 157" fill="none" stroke="#694638" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M88 143 L48 137 M89 151 L49 157 M166 143 L207 137 M166 152 L207 160" stroke="#fff1d9" stroke-width="2" stroke-linecap="round"/>
+<path d="M91 83 Q120 98 166 82 M85 96 Q119 111 169 95" stroke="#75472d" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M102 275 L99 307 Q101 319 118 316 L121 275 M145 275 L147 307 Q150 319 168 315 L169 274" fill="url(#cream)" stroke="#874e2e" stroke-width="2"/>
+<path d="M90 190 Q120 209 154 190" fill="none" stroke="#c27f49" stroke-width="4"/>
+<circle cx="127" cy="181" r="7" fill="#e4bd4e"/>
+</svg></div>
+<div class="pet dog"><svg viewBox="0 0 180 220" role="img" aria-label="Mažas baltas šuniukas">
+<defs><linearGradient id="dogfur" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#d7c6a9"/></linearGradient></defs>
+<path d="M45 75 Q10 57 19 112 Q25 140 52 125 M132 75 Q166 56 160 112 Q153 141 129 125" fill="#a77a4d" stroke="#78583e" stroke-width="3"/>
+<path d="M50 119 Q31 143 43 189 Q53 205 68 194 L72 147 M109 145 L115 193 Q128 204 140 188 L132 120" fill="url(#dogfur)" stroke="#bca98c" stroke-width="3"/>
+<ellipse cx="89" cy="139" rx="54" ry="57" fill="url(#dogfur)" stroke="#bca98c" stroke-width="3"/>
+<ellipse cx="88" cy="76" rx="56" ry="57" fill="url(#dogfur)" stroke="#bca98c" stroke-width="3"/>
+<ellipse cx="48" cy="70" rx="20" ry="34" fill="#a77a4d"/><ellipse cx="132" cy="70" rx="20" ry="34" fill="#a77a4d"/>
+<ellipse cx="69" cy="75" rx="7" ry="9" fill="#40352c"/><ellipse cx="108" cy="75" rx="7" ry="9" fill="#40352c"/>
+<ellipse cx="89" cy="98" rx="23" ry="17" fill="#fffdf5"/><ellipse cx="89" cy="91" rx="8" ry="6" fill="#453a32"/><path d="M89 97 Q80 111 70 102 M89 97 Q100 111 110 102" fill="none" stroke="#785d4a" stroke-width="2"/>
+<path d="M48 143 Q88 163 131 143" fill="none" stroke="#e4a4a0" stroke-width="7"/><circle cx="89" cy="150" r="7" fill="#e7a1a0"/>
+</svg></div>
+<div class="name">🐱 Murkis & 🐶 Pūkas</div>
+</section>
+<section class="actions">
+<button onclick="act('feed')">🍗 Maitinti</button><button onclick="act('water')">💧 Duoti vandens</button><button onclick="act('pet')">❤️ Glostyti</button>
+<button onclick="act('bath')">🛁 Maudyti</button><button onclick="act('play')">🧶 Žaisti</button><button onclick="act('treat')">🦴 Šuniuko skanėstas</button>
+</section>
+<div class="dress"><button onclick="dress('🎀')">🎀 Kaspinas</button><button onclick="dress('🧣')">🧣 Šalikas</button><button onclick="dress('👑')">👑 Karūna</button><button onclick="dress('✨')">✨ Be rūbo</button></div>
+<div class="foot">Prižiūrėk Murkį ir jo mažą draugą Pūką kiekvieną dieną! ⭐</div>
+</main>
+<script>
+const defaults={hunger:72,thirst:72,happy:72,stars:0};let s={...defaults,...JSON.parse(localStorage.getItem('murkis-save')||'{}')};let accessory='';
+const messages={feed:'Murkis skaniai pavalgė! 😺',water:'Atsigaivino! 💧',pet:'Murrr… kaip gera! ❤️',bath:'Švarus ir pūkuotas! 🫧',play:'Abu linksmai pažaidė! 🎾',treat:'Pūkas gavo skanėstą! 🦴'};
+function render(){['hunger','thirst','happy'].forEach(k=>{document.getElementById(k).style.width=s[k]+'%';document.getElementById(k+'Text').textContent=Math.round(s[k])+'%'});document.getElementById('coins').textContent='⭐ '+s.stars+' žvaigždžių';document.querySelector('.name').textContent=accessory+' 🐱 Murkis & 🐶 Pūkas';localStorage.setItem('murkis-save',JSON.stringify(s))}
+function act(a){if(a==='feed')s.hunger=Math.min(100,s.hunger+25);if(a==='water')s.thirst=Math.min(100,s.thirst+28);if(a==='pet')s.happy=Math.min(100,s.happy+18);if(a==='bath'){s.happy=Math.min(100,s.happy+12);s.hunger=Math.max(0,s.hunger-4)}if(a==='play'){s.happy=Math.min(100,s.happy+25);s.hunger=Math.max(0,s.hunger-8);s.thirst=Math.max(0,s.thirst-10)}if(a==='treat')s.happy=Math.min(100,s.happy+15);s.stars+=2;document.getElementById('bubble').textContent=messages[a];render()}
+function dress(x){accessory=x==='✨'?'':x;document.getElementById('bubble').textContent=accessory?'Murkis pasipuošė! 😻':'Murkis jaučiasi puikiai!';s.stars++;render()}
+setInterval(()=>{s.hunger=Math.max(0,s.hunger-.35);s.thirst=Math.max(0,s.thirst-.45);s.happy=Math.max(0,s.happy-.2);render()},12000);render();
+</script></body></html>
