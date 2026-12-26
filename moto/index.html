@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Motociklo kelias</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d31;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}.app{width:min(100%,760px);padding:13px}.head{text-align:center}.head h1{margin:4px;font-size:clamp(25px,6vw,36px)}.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.pill{background:#243c5a;border:1px solid #486486;border-radius:12px;padding:8px 12px;font-weight:800}.stage{border:3px solid #7186a4;border-radius:18px;overflow:hidden;background:#85c9e8;touch-action:none}.stage canvas{display:block;width:100%;height:auto}.hint{text-align:center;color:#d4dfef;font-size:14px;line-height:1.45;margin:10px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.btn{border:0;border-radius:13px;padding:14px 12px;font-size:17px;font-weight:900;background:#ffc84b;color:#222;box-shadow:0 4px 0 #a96d22;touch-action:manipulation}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a96d22}.btn.alt{background:#85dfba;box-shadow:0 4px 0 #388d6a}.btn.wide{grid-column:1/-1}.panel{margin-top:16px;background:#1a304b;border:1px solid #3c5878;border-radius:16px;padding:13px}.panel h2{margin:0 0 8px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2a4564;border-radius:11px;padding:10px;margin-top:8px}.item small{display:block;color:#c5d5e5}.item button{border:0;border-radius:9px;padding:9px;background:#8be0b8;font-weight:800}.msg{text-align:center;color:#ffe28b;min-height:25px;margin:9px;font-weight:800}
+</style></head><body><main class="app">
+<header class="head"><h1>🏍️ MOTOCIKLO KELIAS</h1><div>Važiuok, rink monetas ir išbandyk triukus!</div></header>
+<div class="stats"><div class="pill">🪙 Monetos: <span id="coins">0</span></div><div class="pill">📏 Atstumas: <span id="dist">0</span> m</div><div class="pill">🏍️ <span id="bikeName">Pradinis</span></div></div>
+<div class="stage"><canvas id="game" width="720" height="500"></canvas></div>
+<div class="hint">Valdymas: ◀ ▶ mygtukais suk į šonus. Laikyk „RATAS“, kad važiuotum ant vieno rato. Rink monetas! Kelyje nėra kitų automobilių.</div>
+<div class="controls"><button class="btn" id="left">⬅️ KAIRĖN</button><button class="btn" id="right">DEŠINĖN ➡️</button><button class="btn alt wide" id="wheelie">🏍️ LAIKYTI RATĄ</button><button class="btn wide" id="start">▶ PRADĖTI VAŽIUOTI</button></div>
+<div class="msg" id="msg">Pasiruošęs? Spausk pradėti!</div>
+<section class="panel"><h2>🛒 Motociklų parduotuvė</h2><div id="shop"></div></section>
+</main><script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('game'),ctx=cv.getContext('2d');
+const bikes=[{name:'Pradinis motociklas',price:0,color:'#e34e42',speed:4},{name:'Mėlynas žaibas',price:15,color:'#37a7ef',speed:5},{name:'Žalias žvėris',price:35,color:'#42d17a',speed:6},{name:'Auksinis lenktynininkas',price:70,color:'#ffc83d',speed:7},{name:'Neoninis superbike',price:120,color:'#bd70ff',speed:8}];
+let coins=0,distance=0,bike=0,owned=[0],running=false,x=360,lean=0,wheelie=false,road=0,items=[],speed=4,crashTimer=0,frame=0;
+function say(t){$('msg').textContent=t}
+function update(){ $('coins').textContent=coins;$('dist').textContent=Math.floor(distance);$('bikeName').textContent=bikes[bike].name;$('wheelie').textContent=wheelie?'⬇️ NULEISTI PRIEKINĮ RATĄ':'🏍️ LAIKYTI RATĄ';renderShop();}
+function renderShop(){const el=$('shop');el.innerHTML='';bikes.forEach((b,i)=>{const d=document.createElement('div');d.className='item';const t=document.createElement('div');t.innerHTML='<strong>🏍️ '+b.name+'</strong><small>'+(owned.includes(i)?(bike===i?'Naudojamas':'Jau turi'):'Kaina: '+b.price+' 🪙')+'</small>';const btn=document.createElement('button');btn.textContent=owned.includes(i)?'Pasirinkti':'Pirkti';btn.onclick=()=>{if(owned.includes(i)){bike=i;say('Dabar važiuoji: '+b.name);update()}else if(coins>=b.price){coins-=b.price;owned.push(i);bike=i;say('Nusipirkai '+b.name+'!');update()}else say('Dar reikia daugiau monetų!');};d.append(t,btn);el.append(d);});}
+function addCoin(){items.push({x:95+Math.random()*530,y:-30,r:14});}
+function start(){running=true;distance=0;x=360;items=[];speed=bikes[bike].speed;crashTimer=0;$('start').textContent='↻ PRADĖTI IŠ NAUJO';say('Važiuojam! Rink monetas!');}
+$('start').onclick=start;
+function hold(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>fn(false)));}
+let left=false,right=false;hold('left',v=>left=v);hold('right',v=>right=v);
+$('wheelie').addEventListener('pointerdown',e=>{e.preventDefault();wheelie=!wheelie;update();});
+function drawRoad(){
+ ctx.fillStyle='#82c7e8';ctx.fillRect(0,0,720,500);
+ ctx.fillStyle='#5e9d56';ctx.fillRect(0,260,720,240);
+ // trees
+ for(let i=0;i<8;i++){let yy=(i*100+road*.7)%580-80;ctx.fillStyle='#76523b';ctx.fillRect(35,yy+22,13,35);ctx.fillStyle='#287a45';ctx.beginPath();ctx.arc(42,yy+18,24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#76523b';ctx.fillRect(672,yy+22,13,35);ctx.fillStyle='#287a45';ctx.beginPath();ctx.arc(678,yy+18,24,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#555b65';ctx.fillRect(125,0,470,500);
+ ctx.fillStyle='#e7e1c7';ctx.fillRect(135,0,7,500);ctx.fillRect(578,0,7,500);
+ ctx.fillStyle='#f8e9a6';for(let y=-50+(road%100);y<520;y+=100)ctx.fillRect(355,y,10,55);
+}
+function drawBike(){
+ const y=390;ctx.save();ctx.translate(x,y);if(wheelie)ctx.rotate(-.27);
+ // wheels
+ ctx.fillStyle='#171b22';ctx.beginPath();ctx.ellipse(-35,25,17,26,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(39,25,17,26,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#c8d2db';ctx.lineWidth=4;ctx.beginPath();ctx.arc(-35,25,10,0,Math.PI*2);ctx.arc(39,25,10,0,Math.PI*2);ctx.stroke();
+ // bike body
+ ctx.fillStyle=bikes[bike].color;ctx.beginPath();ctx.moveTo(-44,0);ctx.lineTo(-18,-19);ctx.lineTo(22,-18);ctx.lineTo(48,4);ctx.lineTo(18,12);ctx.lineTo(-24,10);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#202b3b';ctx.fillRect(-18,-29,36,9);ctx.fillStyle='#f7f7f7';ctx.fillRect(42,-3,8,7);
+ // rider
+ ctx.strokeStyle='#182234';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-5,-19);ctx.lineTo(4,-47);ctx.lineTo(28,-34);ctx.moveTo(4,-43);ctx.lineTo(-13,-25);ctx.stroke();
+ ctx.fillStyle='#f0bd91';ctx.beginPath();ctx.arc(6,-57,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#273b60';ctx.beginPath();ctx.arc(6,-60,13,Math.PI,Math.PI*2);ctx.fill();
+ if(wheelie){ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('WHEELIE!',0,-85);}
+ ctx.restore();
+}
+function loop(){
+ frame++;drawRoad();
+ if(running){
+  road+=speed;distance+=speed*.08;
+  if(left)x-=5.5;if(right)x+=5.5;x=Math.max(175,Math.min(545,x));
+  if(frame%75===0)addCoin();
+  items.forEach(it=>it.y+=speed+2);
+  items=items.filter(it=>{if(Math.hypot(it.x-x,it.y-390)<36){coins++;say('+1 moneta! Puiku!');$('coins').textContent=coins;return false;}return it.y<540;});
+  // Wheelie gives bonus coins for sustained skill
+  if(wheelie&&frame%150===0){coins++;$('coins').textContent=coins;say('Puikus važiavimas ant vieno rato! +1 moneta');}
+ }
+ items.forEach(it=>{ctx.fillStyle='#ffcf39';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a0';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#80521b';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('$',it.x,it.y+6);});
+ drawBike();
+ if(!running){ctx.fillStyle='#10213bd9';ctx.fillRect(125,150,470,130);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 30px system-ui';ctx.fillText('MOTOCIKLO KELIAS',360,205);ctx.font='18px system-ui';ctx.fillText('Spausk PRADĖTI VAŽIUOTI',360,240);}
+ requestAnimationFrame(loop);
+}
+update();loop();
+})();
+</script></body></html>
