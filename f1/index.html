@@ -19,7 +19,7 @@ ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3
 <div class="brand">🏁 F1 GRAND PRIX</div><div class="sub">RETRO ARCADE • 90s RACING</div>
 <section id="start" class="panel"><h2>READY TO RACE?</h2><p>Įrašyk savo vardą – jis bus ant tavo bolido.</p><input id="name" maxlength="12" placeholder="Tavo vardas" autocomplete="nickname"><p><button id="startBtn">▶ START RACE</button></p><small>3 ratai • iki 300 km/h • 3 gyvybės</small></section>
 <section id="playing" class="hidden">
-<div class="hud"><span>🏎️ <b id="speed">160</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span class="points">⭐ POINTS <b id="score">0</b></span><span class="lives" aria-label="3 lives">❤️❤️❤️</span></div>
+<div class="hud"><span>🏎️ <b id="speed">160</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span class="points">⭐ POINTS <b id="score">0</b></span><span id="lives" class="lives" aria-label="3 lives">❤️❤️❤️</span></div>
 <canvas id="game" width="480" height="640"></canvas>
 <div class="controls"><button id="left" aria-label="Steer left">◀ LEFT</button><button id="brake" class="brake">▼ BRAKE</button><button id="right" aria-label="Steer right">RIGHT ▶</button></div>
 <div class="controls utility"><button id="pause" class="secondary">Ⅱ PAUSE</button><button id="quit" class="secondary">✕ EXIT</button></div>
@@ -53,7 +53,7 @@ let brake=keys.ArrowDown||keys.s||touch.brake,left=keys.ArrowLeft||keys.a||touch
 speed=Math.max(0,Math.min(300,speed+(speed<300?.38:-.08)*dt-(brake?3.5:0)*dt));playerX+=(right?4.8:0)*dt-(left?4.8:0)*dt;playerX=Math.max(105,Math.min(375,playerX));
 let pace=(speed/220)*5.1*dt;distance+=pace;score+=Math.floor(pace*2);stripe=(stripe+pace*3)%80;
 if(Math.random()<.007*dt*(.5+speed/100))spawn();traffic.forEach(t=>{if(!t.wrecked)t.y+=(2.3+t.speed*2+speed/90)*dt;else t.wreckTimer-=dt});traffic=traffic.filter(t=>t.y<H+80&&(!t.wrecked||t.wreckTimer>0));
-crashCooldown=Math.max(0,crashCooldown-dt);for(let i=traffic.length-1;i>=0;i--){let t=traffic[i];if(!t.wrecked&&crashCooldown<=0&&Math.abs(t.y-520)<42&&Math.abs(t.x-playerX)<34){const hitSpeed=speed;t.severity=hitSpeed<100?1:hitSpeed<200?2:3;t.wrecked=true;t.wreckTimer=150;lives--;damage++;crashCooldown=85;speed=Math.max(65,speed*(t.severity===1?.78:t.severity===2?.58:.38));score=Math.max(0,score-(t.severity===1?50:t.severity===2?125:250));$('.lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('message').textContent='💥 '+(t.severity===1?'LENGVAS APGADINIMAS':t.severity===2?'VIDUTINĖ AVARIJA':'STIPRI AVARIJA!')+' ('+Math.round(hitSpeed)+' km/h). Liko '+lives+' gyvybės.';if(lives<=0){end(false);return}}}
+crashCooldown=Math.max(0,crashCooldown-dt);for(let i=traffic.length-1;i>=0;i--){let t=traffic[i];if(!t.wrecked&&crashCooldown<=0&&Math.abs(t.y-520)<42&&Math.abs(t.x-playerX)<34){const hitSpeed=speed;t.severity=hitSpeed<100?1:hitSpeed<200?2:3;t.wrecked=true;t.wreckTimer=150;lives--;damage++;crashCooldown=85;speed=Math.max(65,speed*(t.severity===1?.78:t.severity===2?.58:.38));score=Math.max(0,score-(t.severity===1?50:t.severity===2?125:250));$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('message').textContent='💥 '+(t.severity===1?'LENGVAS APGADINIMAS':t.severity===2?'VIDUTINĖ AVARIJA':'STIPRI AVARIJA!')+' ('+Math.round(hitSpeed)+' km/h). Liko '+lives+' gyvybės.';if(lives<=0){end(false);return}}}
 lap=Math.min(3,Math.floor(distance/1200)+1);if(distance>=3600){finishTime=now;end(true);return}
 $('speed').textContent=Math.round(speed);$('lap').textContent=lap+'/3';$('score').textContent=score;render()}
 function bind(id,k){let b=$(id);const down=e=>{e.preventDefault();touch[k]=true};const up=e=>{e.preventDefault();touch[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))}
@@ -63,7 +63,9 @@ addEventListener('keyup',e=>keys[e.key]=false);
 ['contextmenu','selectstart','copy','cut','paste','dragstart'].forEach(type=>$('playing').addEventListener(type,e=>e.preventDefault()));
 $('playing').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['c','v','x','a'].includes(e.key.toLowerCase()))e.preventDefault()});
 function togglePause(){paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}
-$('startBtn').onclick=start;$('again').onclick=()=>{ $('start').classList.remove('hidden');$('finish').classList.add('hidden')};$('pause').onclick=togglePause;$('quit').onclick=()=>end(false);
+$('startBtn').addEventListener('click',e=>{e.preventDefault();start()});
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();start()}});
+$('again').onclick=()=>{ $('start').classList.remove('hidden');$('finish').classList.add('hidden')};$('pause').onclick=togglePause;$('quit').onclick=()=>end(false);
 showScores();render();
 })();
 </script></body></html>
