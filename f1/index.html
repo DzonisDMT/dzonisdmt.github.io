@@ -19,7 +19,7 @@ ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3
 <div class="brand">🏁 F1 GRAND PRIX</div><div class="sub">RETRO ARCADE • 90s RACING</div>
 <section id="start" class="panel"><h2>READY TO RACE?</h2><p>Įrašyk savo vardą – jis bus ant tavo bolido.</p><input id="name" maxlength="12" placeholder="Tavo vardas" autocomplete="nickname"><p><button id="startBtn">▶ START RACE</button></p><small>3 ratai • aplenk varžovus • saugokis susidūrimų</small></section>
 <section id="playing" class="hidden">
-<div class="hud"><span>🏎️ <b id="speed">160</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span>⭐ <b id="score">0</b></span><span class="lives">❤️❤️❤️</span></div>
+<div class="hud"><span>🏎️ <b id="speed">160</b> km/h</span><span>🏁 RATAS <b id="lap">1/3</b></span><span>⭐ <b id="score">0</b></span><span class="lives" aria-label="Lives">❤️❤️❤️</span></div>
 <canvas id="game" width="480" height="640"></canvas>
 <div class="controls"><button id="left" aria-label="Steer left">◀ LEFT</button><button id="brake" class="brake">▼ BRAKE</button><button id="right" aria-label="Steer right">RIGHT ▶</button></div>
 <div class="controls utility"><button id="pause" class="secondary">Ⅱ PAUSE</button><button id="quit" class="secondary">✕ EXIT</button></div>
@@ -52,8 +52,8 @@ function loop(now){if(!running)return;raf=requestAnimationFrame(loop);let dt=Mat
 let brake=keys.ArrowDown||keys.s||touch.brake,left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right;
 speed=Math.max(0,Math.min(180,speed+(speed<160?1.35:-.12)*dt-(brake?3.5:0)*dt));playerX+=(right?4.8:0)*dt-(left?4.8:0)*dt;playerX=Math.max(105,Math.min(375,playerX));
 let pace=(speed/220)*5.1*dt;distance+=pace;score+=Math.floor(pace*2);stripe=(stripe+pace*3)%80;
-if(Math.random()<.018*dt*(.5+speed/100))spawn();traffic.forEach(t=>t.y+=(2.3+t.speed*2+speed/90)*dt);traffic=traffic.filter(t=>t.y<H+80);
-for(let i=traffic.length-1;i>=0;i--){let t=traffic[i];if(Math.abs(t.y-520)<42&&Math.abs(t.x-playerX)<34){traffic.splice(i,1);damage++;speed*=.48;score=Math.max(0,score-100);$('message').textContent='💥 Susidūrimas! Atsargiau! ('+damage+'/3)';if(damage>=3){end(false);return}}}
+if(Math.random()<.007*dt*(.5+speed/100))spawn();traffic.forEach(t=>{if(!t.wrecked)t.y+=(2.3+t.speed*2+speed/90)*dt;else t.wreckTimer-=dt});traffic=traffic.filter(t=>t.y<H+80&&(!t.wrecked||t.wreckTimer>0));
+crashCooldown=Math.max(0,crashCooldown-dt);for(let i=traffic.length-1;i>=0;i--){let t=traffic[i];if(!t.wrecked&&crashCooldown<=0&&Math.abs(t.y-520)<42&&Math.abs(t.x-playerX)<34){t.wrecked=true;t.wreckTimer=110;lives--;damage++;crashCooldown=85;speed=Math.max(75,speed*.62);score=Math.max(0,score-100);$('.lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('message').textContent='💥 AVARIJA! Bolidas apgadintas. Liko '+lives+' gyvybės.';if(lives<=0){end(false);return}}}
 lap=Math.min(3,Math.floor(distance/1200)+1);if(distance>=3600){finishTime=now;end(true);return}
 $('speed').textContent=Math.round(speed);$('lap').textContent=lap+'/3';$('score').textContent=score;render()}
 function bind(id,k){let b=$(id);const down=e=>{e.preventDefault();touch[k]=true};const up=e=>{e.preventDefault();touch[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))}
