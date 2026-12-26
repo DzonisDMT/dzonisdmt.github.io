@@ -81,7 +81,7 @@ ol{padding-left:26px;text-align:left;margin:8px auto;max-width:290px;color:#dbe3
 const $=id=>document.getElementById(id), canvas=$('game'),ctx=canvas.getContext('2d');
 let name='Racer',running=false,paused=false,raf=0,last=0,playerX=240,speed=0,distance=0,score=0,lap=1,damage=0,lives=3,crashCooldown=0,traffic=[],keys={},touch={},stripe=0,finishTime=0;
 const W=480,H=640,roadL=70,roadR=410,lanes=[126,240,354];
- function roadCenter(y){const p=(distance+(H-y)*2.0)/250;return 240+Math.sin(p)*48+Math.sin(p*.48+1.25)*22+Math.sin(p*1.35+.7)*13}
+ function roadCenter(y){const p=(distance+(H-y)*0.55)/900;return 240+Math.sin(p)*58+Math.sin(p*0.42+1.1)*18}
  function carX(t){return roadCenter(t.y)+(t.offset||0)}
 function records(){try{return JSON.parse(localStorage.getItem('f1retro_scores')||'[]')}catch{return[]}}
 function saveRecord(){let a=records();a.push({name,score,when:Date.now()});a.sort((x,y)=>y.score-x.score);a=a.slice(0,10);try{localStorage.setItem('f1retro_scores',JSON.stringify(a))}catch{};showScores()}
