@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Katana: Taiklumo iššūkis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111b34,#251b3e);color:#fff;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}.app{width:min(100%,720px);padding:14px}.head{text-align:center}.head h1{margin:4px;font-size:clamp(25px,6vw,36px)}.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{background:#292f50;border:1px solid #515a85;border-radius:12px;padding:8px 12px;font-weight:800}.panel{background:#202744;border:1px solid #4d5881;border-radius:16px;padding:12px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}input{min-width:0;width:180px;padding:11px;border-radius:10px;border:1px solid #69739a;font-size:16px}.btn{border:0;border-radius:13px;padding:13px 18px;font-size:17px;font-weight:900;background:#ffc84a;color:#241a2d;box-shadow:0 4px 0 #a96d22;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a96d22}.btn:disabled{opacity:.5}.arena{position:relative;background:linear-gradient(#a9d8e9 0 62%,#83a96e 62% 100%);border:3px solid #8794b5;border-radius:18px;overflow:hidden;touch-action:manipulation}.arena canvas{display:block;width:100%;height:auto}.hint{text-align:center;color:#d9def4;font-size:14px;line-height:1.45;margin:10px}.big{width:100%;font-size:22px;padding:17px;background:#ffb13b}.meter{height:13px;border-radius:20px;background:#414969;overflow:hidden;margin-top:8px}.meter>div{height:100%;width:0;background:linear-gradient(90deg,#61d7a4,#ffe16b);transition:width .15s}.msg{text-align:center;min-height:28px;color:#ffe58a;font-weight:800;margin:10px}.shop h2{margin:0 0 8px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;background:#303958;border-radius:10px;margin-top:7px}.item button{border:0;border-radius:8px;padding:8px 10px;font-weight:800;background:#91e0b7}.hidden{display:none!important}
+</style></head><body><main class="app">
+<header class="head"><h1>⚔️ KATANA: TAIKLUMO IŠŠŪKIS</h1><div>Pagauk tinkamą akimirką!</div></header>
+<section class="panel" id="namePanel"><div class="row"><label for="playerName">Tavo vardas:</label><input id="playerName" maxlength="14" placeholder="Įrašyk vardą"><button class="btn" id="start">ŽAISTI</button></div></section>
+<div class="stats"><div class="pill">🧑 <span id="who">Žaidėjas</span></div><div class="pill">💰 <span id="money">0</span></div><div class="pill">🏆 Lygis: <span id="level">1</span></div><div class="pill">⭐ Taškai: <span id="points">0</span></div></div>
+<div class="arena"><canvas id="c" width="640" height="420"></canvas></div>
+<div class="hint">Stebėk šokinėjantį taikinį. Kai jis paliečia geltoną liniją, spausk „KIRSTI!“. Kuo aukštesnis lygis, tuo greičiau jis juda.</div>
+<div class="meter"><div id="progress"></div></div><div class="msg" id="msg">Įrašyk vardą ir pradėk žaidimą!</div>
+<button class="btn big" id="slash" disabled>⚔️ KIRSTI!</button>
+<section class="panel shop"><h2>🛍️ Kardų parduotuvė</h2><div id="shop"></div></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
+let name='Žaidėjas',money=0,points=0,level=1,active=false,phase=0,cycle=0,targetX=320,targetY=290,vy=-4,dir=1,windowOpen=false,windowTimer=0,hitFlash=0,missFlash=0,sword=0,owned=[0],swing=0;
+const swords=[{name:'Medinė katana',price:0,emoji:'🗡️',color:'#d9e2eb'},{name:'Ugnies katana',price:40,emoji:'🔥',color:'#ff6b36'},{name:'Žaibo katana',price:90,emoji:'⚡',color:'#b8a2ff'},{name:'Auksinė katana',price:160,emoji:'✨',color:'#ffd45b'}];
+function say(t){$('msg').textContent=t}
+function update(){ $('who').textContent=name;$('money').textContent=money;$('level').textContent=level;$('points').textContent=points;$('progress').style.width=((points%5)/5*100)+'%';renderShop();}
+function renderShop(){const el=$('shop');el.innerHTML='';swords.forEach((s,i)=>{const d=document.createElement('div');d.className='item';const label=document.createElement('span');label.textContent=s.emoji+' '+s.name+(owned.includes(i)?(sword===i?' • naudojama':' • turi'):' • '+s.price+' 💰');const b=document.createElement('button');b.textContent=owned.includes(i)?'Pasirinkti':'Pirkti';b.onclick=()=>{if(owned.includes(i)){sword=i;say('Pasirinkai '+s.name+'!');renderShop()}else if(money>=s.price){money-=s.price;owned.push(i);sword=i;say('Nusipirkai '+s.name+'!');update()}else say('Dar neužtenka pinigų!');};d.append(label,b);el.append(d);});}
+function start(){name=$('playerName').value.trim()||'Žaidėjas';$('namePanel').classList.add('hidden');active=true;$('slash').disabled=false;points=0;level=1;cycle=0;money=0;update();say('Labas, '+name+'! Pasiruošk pirmam lygiui!');}
+$('start').onclick=start;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+function jump(){if(!active)return;targetY=290;vy=-(5.2+level*.38);windowOpen=false;windowTimer=0;cycle++;say('Taikinys šoka! Lauk geltonos linijos!');}
+function strike(){if(!active)return;if(windowOpen){points++;money+=10;hitFlash=24;windowOpen=false;level=1+Math.floor(points/5);say('TAIKLUS KIRTIS! +10 monetų!');update();setTimeout(()=>{if(active)jump()},550);}else{money=Math.max(0,money-2);missFlash=18;say('Per anksti arba per vėlai! Praradai 2 monetas.');update();}}
+$('slash').onclick=strike;cv.addEventListener('pointerdown',()=>{if(active)strike()});
+function draw(){
+ const w=640,h=420;ctx.clearRect(0,0,w,h);
+ let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#a8d7e8');sky.addColorStop(.63,'#e1f1ec');sky.addColorStop(.64,'#94b777');sky.addColorStop(1,'#57764f');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // dojo scenery
+ ctx.fillStyle='#8c5b43';ctx.fillRect(0,245,640,12);ctx.fillStyle='#d9b68a';ctx.fillRect(35,90,110,155);ctx.fillRect(495,90,110,155);ctx.fillStyle='#70432f';ctx.fillRect(20,78,140,17);ctx.fillRect(480,78,140,17);
+ // ground and timing stripe
+ ctx.fillStyle='#d5bc8b';ctx.fillRect(0,340,640,80);ctx.strokeStyle='#ffdc42';ctx.lineWidth=7;ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(420,65);ctx.lineTo(420,345);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#624b30';ctx.font='bold 17px system-ui';ctx.fillText('KIRTIMO LINIJA',430,58);
+ // target character
+ const x=targetX,y=targetY;
+ ctx.fillStyle='#24344c';ctx.beginPath();ctx.ellipse(x,y+47,28,8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e6a16e';ctx.beginPath();ctx.arc(x,y-38,19,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#20253b';ctx.beginPath();ctx.arc(x,y-45,20,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#355d8c';ctx.fillRect(x-19,y-17,38,53);
+ ctx.strokeStyle='#e6a16e';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-15,y-8);ctx.lineTo(x-31,y+16);ctx.moveTo(x+15,y-8);ctx.lineTo(x+29,y+11);ctx.stroke();
+ ctx.strokeStyle='#28334a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x-10,y+34);ctx.lineTo(x-18,y+58);ctx.moveTo(x+10,y+34);ctx.lineTo(x+18,y+58);ctx.stroke();
+ // player
+ ctx.font='58px system-ui';ctx.textAlign='center';ctx.fillText('🥷',150,300);
+ ctx.font='bold 15px system-ui';ctx.fillStyle='#27344b';ctx.fillText(name,150,323);
+ // sword flash
+ if(swing>0){ctx.save();ctx.translate(150,265);ctx.rotate(-.8+(24-swing)*.08);ctx.strokeStyle=swords[sword].color;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(100,-55);ctx.stroke();ctx.restore();swing--;}
+ if(windowOpen){ctx.strokeStyle='#36c987';ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y-5,38,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#174f42';ctx.font='bold 22px system-ui';ctx.fillText('DABAR!',x,y-75);}
+ if(hitFlash>0){ctx.fillStyle='#fff4a8';ctx.font='bold 36px system-ui';ctx.fillText('PATAIKEI! +10 💰',320,40);hitFlash--;}
+ if(missFlash>0){ctx.fillStyle='#b83232';ctx.font='bold 27px system-ui';ctx.fillText('NEPATAIKEI!',320,40);missFlash--;}
+ if(active){
+  targetY+=vy;vy+=.19+level*.008;
+  if(targetY>290){targetY=290;vy=-(5.2+level*.38);}
+  if(targetY<160){targetY=160;vy=Math.abs(vy);}
+  // timing window when target crosses line's horizontal marker
+  targetX=320+Math.sin(Date.now()/(850-level*22))*Math.max(28,85-level*4);
+  const close=Math.abs(targetY-215)<(19-Math.min(10,level)) && vy>0;
+  if(close&&!windowOpen){windowOpen=true;windowTimer=18-Math.min(10,level);say('DABAR! SPAUSK KIRSTI!');}
+  if(windowOpen){windowTimer--;if(windowTimer<=0){windowOpen=false;}}
+ }
+ requestAnimationFrame(draw);
+}
+update();draw();
+})();
+</script></body></html>
